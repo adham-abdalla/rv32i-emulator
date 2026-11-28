@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rv32i-emulator · Adham Abdalla</title>
+<meta name="description" content="RISC-V RV32I emulator in C with an ELF loader, validated by directed spec tests, cross-compiled C programs and random co-simulation.">
+<style>
+:root{--fg:#1f2328;--mu:#59636e;--bd:#d1d9e0;--bg:#fff;--sub:#f6f8fa;--ac:#0969da}*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--fg);background:var(--sub)}header{background:#0d1117;color:#f0f6fc;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:#f0f6fc;text-decoration:none}header .who{font-size:15px;opacity:.85}header .who b{opacity:1}header .btn{border:1px solid #3d444d;border-radius:6px;padding:6px 14px;font-size:14px;background:#212830}header .btn:hover{background:#2a313c}main{max-width:980px;margin:28px auto;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:32px 40px}h1,h2,h3{line-height:1.25;margin:1.4em 0 .6em}h1{margin-top:0;font-size:2em;border-bottom:1px solid var(--bd);padding-bottom:.3em}h2{font-size:1.5em;border-bottom:1px solid var(--bd);padding-bottom:.3em}a{color:var(--ac)}img{max-width:100%}p img{vertical-align:middle}code{font:85% ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(175,184,193,.2);padding:.2em .4em;border-radius:6px}pre{background:var(--sub);border:1px solid var(--bd);border-radius:6px;padding:14px;overflow:auto;line-height:1.45}pre code{background:none;padding:0;font-size:85%}table{border-collapse:collapse;display:block;overflow:auto;margin:1em 0}th,td{border:1px solid var(--bd);padding:6px 13px}th{background:var(--sub)}tr:nth-child(2n) td{background:#fbfcfd}blockquote{margin:0;padding:0 1em;color:var(--mu);border-left:.25em solid var(--bd)}sub{color:var(--mu);font-size:13px}.markdown-heading{position:relative}a.anchor{display:none}footer{text-align:center;color:var(--mu);font-size:14px;padding:0 16px 40px}footer a{color:var(--mu)}@media(max-width:700px){main{padding:20px;margin:12px;border-radius:8px}}
+</style></head><body>
+<header><a class="who" href="https://github.com/adham-abdalla"><b>Adham Abdalla</b> / rv32i-emulator</a><a class="btn" href="https://github.com/adham-abdalla/rv32i-emulator">View source on GitHub</a></header>
+<main>
+<h1 dir="auto">rv32i-emulator</h1>
+<p dir="auto"><a href="https://github.com/adham-abdalla/rv32i-emulator/actions/workflows/ci.yml"><img src="https://github.com/adham-abdalla/rv32i-emulator/actions/workflows/ci.yml/badge.svg" alt="Validation" style="max-width: 100%;"></a><br>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/070716d45825df1e94dbed88af06a7e4515cf2865a895ca8f585ca18639e4eb3/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f432d4331312d303035393943"><img src="https://camo.githubusercontent.com/070716d45825df1e94dbed88af06a7e4515cf2865a895ca8f585ca18639e4eb3/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f432d4331312d303035393943" alt="C11" style="max-width: 100%;"></a><br>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/b0c07ea9b04d6eb32b31b33f18ced92db115a5dc0451f377061fbf82c10a64dc/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f524953432d2d562d52563332492d323833323732"><img src="https://camo.githubusercontent.com/b0c07ea9b04d6eb32b31b33f18ced92db115a5dc0451f377061fbf82c10a64dc/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f524953432d2d562d52563332492d323833323732" alt="RISC-V" style="max-width: 100%;"></a><br>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/e212f2946c3b4ac3b40ebbdac7498a95a57311c3ecfd3353ec14412d4108831f/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4153616e253230253242253230554253616e2d636c65616e2d326537643466"><img src="https://camo.githubusercontent.com/e212f2946c3b4ac3b40ebbdac7498a95a57311c3ecfd3353ec14412d4108831f/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4153616e253230253242253230554253616e2d636c65616e2d326537643466" alt="Sanitizers" style="max-width: 100%;"></a></p>
+<p dir="auto">An instruction-accurate <strong>RISC-V RV32I emulator in C</strong>, and the validation work around it: directed tests from the spec, real C programs cross-compiled with clang, and <strong>random co-simulation</strong> against an independent reference model.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="img/demo.webp"><img src="img/demo.webp" alt="Terminal output: ISA tests, cross-compiled C programs and random co-simulation" style="max-width: 100%;"></a><br>
+<sub>Real output on Linux x86-64: directed ISA tests, C programs compiled with clang for RV32I, and 200 random programs co-simulated against the reference model.</sub></p>
+<pre class="notranslate"><code class="notranslate">$ make programs &amp;&amp; ./build/rv32emu --stats build/sort.elf
+min -99906 max 97390 sorted yes checksum 0xfffec420
+retired 162218 instructions, stopped: exit
+  lui    103
+  auipc  2
+  jal    1878
+  jalr   770
+  beq    533
+  bne    14499
+  ...
+</code></pre>
+<h2 dir="auto">What it does</h2>
+<ul dir="auto">
+<li>All <strong>40 RV32I base instructions</strong> (<code class="notranslate">src/cpu.c</code>, ~250 lines): integer ALU, loads/stores, branches, jumps, FENCE, ECALL, EBREAK.</li>
+<li>Precise faults instead of undefined behaviour: illegal instruction, misaligned fetch (jump/branch target), misaligned load/store, access outside RAM. On a fault the destination register is not written.</li>
+<li><strong>ELF32 loader</strong> (<code class="notranslate">src/loader.c</code>) that bounds-checks every offset and size, so malformed files are rejected cleanly.</li>
+<li>Linux-style syscalls through ECALL: <code class="notranslate">exit</code> (93) and <code class="notranslate">write</code> (64); anything else returns <code class="notranslate">-ENOSYS</code>.</li>
+<li><code class="notranslate">--trace</code> writes one line per retired instruction (pc, encoding, register write, store). <code class="notranslate">--stats</code> prints the instruction mix.</li>
+<li>Exit status is the guest's exit code, or <code class="notranslate">128 + fault</code> so scripts can tell "program failed" from "emulator stopped it".</li>
+</ul>
+<h2 dir="auto">Validation</h2>
+<p dir="auto">Full plan with the coverage matrix and defect log: <a href="https://github.com/adham-abdalla/rv32i-emulator/blob/main/docs/VALIDATION_PLAN.md">docs/VALIDATION_PLAN.md</a>.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Layer</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Directed tests (<code class="notranslate">tests/test_isa.c</code>)</td>
+<td>72 checks across 19 tests, run under ASan + UBSan</td>
+</tr>
+<tr>
+<td>Cross-compiled C programs (<code class="notranslate">programs/</code>)</td>
+<td>Fibonacci (recursion, wraparound), quicksort of 256 signed values, sieve to 10 000. Output matches a native build. ~800k instructions</td>
+</tr>
+<tr>
+<td>Random co-simulation (<code class="notranslate">tools/cosim.py</code>)</td>
+<td>1000 random programs per CI run, compared <strong>step by step</strong> with a Python reference model. Functional coverage 39/40 (EBREAK is directed-only)</td>
+</tr>
+<tr>
+<td>Checker self-test</td>
+<td>A bug is planted in the model (SRA as SRL); co-sim must catch it, or CI fails</td>
+</tr>
+<tr>
+<td>Compiler matrix</td>
+<td>gcc with sanitizers; clang with <code class="notranslate">-Wconversion -Wshadow -Wpedantic -Werror</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Two defects were found and fixed during bring-up, both logged with root cause: a <code class="notranslate">.bss</code> alignment bug in the start-up code (found by a real program) and a test-generator bug (found by co-sim, with both sides agreeing).</p>
+<h3 dir="auto">How co-simulation works</h3>
+<pre class="notranslate"><code class="notranslate">seed ──► random program generator ──► flat binary
+                                   │
+                ┌──────────────────┴──────────────────┐
+                ▼                                     ▼
+     rv32emu --trace (C, DUT)            reference model (Python)
+                │                                     │
+                └──────────► compare line by line ◄───┘
+                             first mismatch: seed, step, both lines
+</code></pre>
+<p dir="auto">The generator seeds registers with edge values (<code class="notranslate">0x7FFFFFFF</code>, <code class="notranslate">0x80000000</code>, <code class="notranslate">-1</code>, <code class="notranslate">0x800</code>, 31, 32, 33...), keeps loads and stores inside a data window, and only jumps forward so every program terminates. Jumps skip whole units so they can never land inside an <code class="notranslate">auipc</code>/<code class="notranslate">jalr</code> pair.</p>
+<h2 dir="auto">Build and run</h2>
+<p dir="auto">Needs gcc or clang. Cross-compiling the sample programs needs <code class="notranslate">clang</code> and <code class="notranslate">lld</code> (no RISC-V GCC toolchain required).</p>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">make <span class="pl-c1">test</span>             <span class="pl-c"><span class="pl-c">#</span> directed tests</span>
+make programs         <span class="pl-c"><span class="pl-c">#</span> clang --target=riscv32 -march=rv32i ... -&gt; build/*.elf</span>
+make run-programs     <span class="pl-c"><span class="pl-c">#</span> run them and compare output</span>
+make cosim            <span class="pl-c"><span class="pl-c">#</span> 200 random programs</span>
+make check            <span class="pl-c"><span class="pl-c">#</span> all of the above</span>
+make <span class="pl-c1">test</span> SANITIZE=<span class="pl-s"><span class="pl-pds">"</span>-fsanitize=address,undefined<span class="pl-pds">"</span></span>
+
+./build/rv32emu --trace out.trace --stats build/fib.elf
+./build/rv32emu --bin 0x0 program.bin     <span class="pl-c"><span class="pl-c">#</span> flat binary loaded at an address</span></pre></div>
+<p dir="auto">RV32I has no multiply or divide instructions, so <code class="notranslate">programs/rt.c</code> supplies the helpers the compiler calls (<code class="notranslate">__mulsi3</code>, <code class="notranslate">__udivsi3</code>, <code class="notranslate">__divsi3</code>, ...) along with <code class="notranslate">memset</code>/<code class="notranslate">memcpy</code> and output through the <code class="notranslate">write</code> syscall.</p>
+<h2 dir="auto">Layout</h2>
+<pre class="notranslate"><code class="notranslate">include/rv32.h       CPU state, status codes, API
+src/cpu.c            decode + execute, syscalls, trace
+src/loader.c         flat binary and ELF32 loaders
+src/main.c           command-line runner
+tests/test_isa.c     directed tests with instruction encoders
+programs/            crt0.S, link.ld, rt.c and sample C programs
+tools/cosim.py       random program generator + reference model + comparator
+tools/run_programs.py
+docs/VALIDATION_PLAN.md
+</code></pre>
+<h2 dir="auto">Limits</h2>
+<p dir="auto">Base ISA only (M, A, C, F, D and CSRs decode as illegal), single hart, no privileged mode, not cycle-accurate. These are listed in the validation plan as out of scope rather than left unknown.</p>
+<h2 dir="auto">License</h2>
+<p dir="auto">MIT</p>
+</main>
+<footer>Built by Adham Abdalla · <a href="https://github.com/adham-abdalla">GitHub</a> · <a href="https://www.linkedin.com/in/adham-abdalla-4417aa338">LinkedIn</a></footer>
+</body></html>
