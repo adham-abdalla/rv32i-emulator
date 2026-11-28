@@ -7,6 +7,9 @@
 
 An instruction-accurate **RISC-V RV32I emulator in C**, and the validation work around it: directed tests from the spec, real C programs cross-compiled with clang, and **random co-simulation** against an independent reference model.
 
+![Terminal output: ISA tests, cross-compiled C programs and random co-simulation](docs/img/demo.webp)
+<sub>Real output on Linux x86-64: directed ISA tests, C programs compiled with clang for RV32I, and 200 random programs co-simulated against the reference model.</sub>
+
 ```
 $ make programs && ./build/rv32emu --stats build/sort.elf
 min -99906 max 97390 sorted yes checksum 0xfffec420
